@@ -1,0 +1,18 @@
+# Keep extracted programs, personal files and local environments out of releases.
+**/data/
+**/WebView2/
+**/__pycache__/
+**/.venv/
+**/*.pyc
+**/*.db
+**/*.sqlite*
+**/*.env
+**/.env*
+**/*.log
+**/*.jsonl
+**/*.pem
+**/*.key
+**/workspace*.json
+**/Strata-*-Nexus/
+*.zip
+!/releases/*/*.zip

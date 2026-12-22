@@ -1,0 +1,26 @@
+{
+  "contract": "strata.strategy/1",
+  "id": "example_no_trade",
+  "name": "只读决策示例",
+  "version": "1.0.0",
+  "entry": "strategy.py",
+  "symbol": "BTC/USDT:PERP",
+  "allowed_symbols": [
+    "BTC/USDT:PERP"
+  ],
+  "bar": "1H",
+  "allowed_bars": [
+    "1H"
+  ],
+  "lookback": 3,
+  "params": {
+    "window": 2
+  },
+  "param_schema": {
+    "window": {
+      "type": "integer",
+      "min": 1,
+      "max": 2
+    }
+  }
+}

@@ -1,0 +1,2754 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "NEXUS 模拟交易 API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8765"
+    }
+  ],
+  "paths": {
+    "/api/v5/public/time": {
+      "get": {
+        "summary": "服务器时间",
+        "operationId": "get_public_time",
+        "tags": [
+          "public"
+        ],
+        "responses": {
+          "200": {
+            "description": "ts 为 Unix 毫秒时间戳",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "0 成功，1 批次失败，2 部分失败，其他为业务错误"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Clock"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": []
+      }
+    },
+    "/api/v5/public/instruments": {
+      "get": {
+        "summary": "产品规格",
+        "operationId": "get_public_instruments",
+        "tags": [
+          "public"
+        ],
+        "responses": {
+          "200": {
+            "description": "instType / instId / tickSz 价格步长 / lotSz 数量步长 / minSz 最小量 / ctVal 每张币数 / state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "0 成功，1 批次失败，2 部分失败，其他为业务错误"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Spec"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "instType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "市场类型",
+              "enum": [
+                "SPOT",
+                "SWAP",
+                "FUTURES"
+              ]
+            }
+          },
+          {
+            "name": "instId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "产品 ID，例如 BTC-USDT、BTC-USDT-SWAP 或 BTC-USD_UM-261225",
+              "pattern": "^[A-Za-z0-9]{1,28}-(?:USDT(?:-SWAP)?|USD_UM-[0-9]{6})$"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v5/market/tickers": {
+      "get": {
+        "summary": "全部行情",
+        "operationId": "get_market_tickers",
+        "tags": [
+          "market"
+        ],
+        "responses": {
+          "200": {
+            "description": "与 ticker 相同，默认两个市场",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "0 成功，1 批次失败，2 部分失败，其他为业务错误"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Ticker"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "instType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "市场类型",
+              "enum": [
+                "SPOT",
+                "SWAP",
+                "FUTURES"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/v5/market/ticker": {
+      "get": {
+        "summary": "单品行情",
+        "operationId": "get_market_ticker",
+        "tags": [
+          "market"
+        ],
+        "responses": {
+          "200": {
+            "description": "last 最新价，bidPx / askPx 买卖一，open24h / high24h / low24h / vol24h / volCcy24h / ts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "0 成功，1 批次失败，2 部分失败，其他为业务错误"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Ticker"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "instId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "产品 ID，例如 BTC-USDT、BTC-USDT-SWAP 或 BTC-USD_UM-261225",
+              "pattern": "^[A-Za-z0-9]{1,28}-(?:USDT(?:-SWAP)?|USD_UM-[0-9]{6})$"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v5/market/books": {
+      "get": {
+        "summary": "剩余深度",
+        "operationId": "get_market_books",
+        "tags": [
+          "market"
+        ],
+        "responses": {
+          "200": {
+            "description": "asks 升序、bids 降序，各档 [价格, 数量, 0, 委托数]，ts 为快照时间。已消耗的档位剔除",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "0 成功，1 批次失败，2 部分失败，其他为业务错误"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Book"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "instId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "产品 ID，例如 BTC-USDT、BTC-USDT-SWAP 或 BTC-USD_UM-261225",
+              "pattern": "^[A-Za-z0-9]{1,28}-(?:USDT(?:-SWAP)?|USD_UM-[0-9]{6})$"
+            }
+          },
+          {
+            "name": "sz",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "委托量为十进制字符串。现货限价用币，市价见 tgtCcy，合约用张。深度查询中表示档数，默认 20，最多 50"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v5/market/trades": {
+      "get": {
+        "summary": "公开逐笔成交",
+        "operationId": "get_market_trades",
+        "tags": [
+          "market"
+        ],
+        "responses": {
+          "200": {
+            "description": "tradeId / px / sz / side 主动方向 / ts。来自公开市场",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "0 成功，1 批次失败，2 部分失败，其他为业务错误"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Trade"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "instId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "产品 ID，例如 BTC-USDT、BTC-USDT-SWAP 或 BTC-USD_UM-261225",
+              "pattern": "^[A-Za-z0-9]{1,28}-(?:USDT(?:-SWAP)?|USD_UM-[0-9]{6})$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "默认 100，最多 100。K 线最多 300 条"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v5/market/candles": {
+      "get": {
+        "summary": "K 线",
+        "operationId": "get_market_candles",
+        "tags": [
+          "market"
+        ],
+        "responses": {
+          "200": {
+            "description": "新到旧的数组 [ts, 开, 高, 低, 收, 量, 币量, 计价量, confirm]，confirm 为 1 代表收线。分页可查询历史",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "0 成功，1 批次失败，2 部分失败，其他为业务错误"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Candle"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "instId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "产品 ID，例如 BTC-USDT、BTC-USDT-SWAP 或 BTC-USD_UM-261225",
+              "pattern": "^[A-Za-z0-9]{1,28}-(?:USDT(?:-SWAP)?|USD_UM-[0-9]{6})$"
+            }
+          },
+          {
+            "name": "bar",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "K 线周期，默认 15m",
+              "enum": [
+                "1m",
+                "3m",
+                "5m",
+                "15m",
+                "30m",
+                "1H",
+                "2H",
+                "4H",
+                "6H",
+                "12H",
+                "1D",
+                "1W"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "默认 100，最多 100。K 线最多 300 条"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "返回 ID 更大的记录，K 线用毫秒时间戳"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "返回 ID 更小的记录，K 线用毫秒时间戳"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v5/public/mark-price": {
+      "get": {
+        "summary": "合约标记价格",
+        "operationId": "get_public_mark_price",
+        "tags": [
+          "public"
+        ],
+        "responses": {
+          "200": {
+            "description": "markPx / ts / instId",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "0 成功，1 批次失败，2 部分失败，其他为业务错误"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Mark"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "instId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "产品 ID，例如 BTC-USDT、BTC-USDT-SWAP 或 BTC-USD_UM-261225",
+              "pattern": "^[A-Za-z0-9]{1,28}-(?:USDT(?:-SWAP)?|USD_UM-[0-9]{6})$"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v5/public/funding-rate": {
+      "get": {
+        "summary": "永续资金费率",
+        "operationId": "get_public_funding_rate",
+        "tags": [
+          "public"
+        ],
+        "responses": {
+          "200": {
+            "description": "fundingRate 为小数，fundingTime、nextFundingTime 为结算时间戳",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "0 成功，1 批次失败，2 部分失败，其他为业务错误"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Funding"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "instId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "产品 ID，例如 BTC-USDT、BTC-USDT-SWAP 或 BTC-USD_UM-261225",
+              "pattern": "^[A-Za-z0-9]{1,28}-(?:USDT(?:-SWAP)?|USD_UM-[0-9]{6})$"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v5/account/balance": {
+      "get": {
+        "summary": "账户权益",
+        "operationId": "get_account_balance",
+        "tags": [
+          "account"
+        ],
+        "responses": {
+          "200": {
+            "description": "totalEq 为 USDT 总权益，complete 为估值是否完整。details[] 含 ccy、cashBal 现金、availBal 可用、frozenBal 挂单冻结、eq 含仓位权益、eqUsd 折算市值",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "0 成功，1 批次失败，2 部分失败，其他为业务错误"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Balance"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "ccy",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "币种，例如 USDT 或 BTC"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v5/account/positions": {
+      "get": {
+        "summary": "逐仓净持仓",
+        "operationId": "get_account_positions",
+        "tags": [
+          "account"
+        ],
+        "responses": {
+          "200": {
+            "description": "instId / pos 带符号张数，正多负空 / availPos 当前可平张数 / reservedPos 减仓委托预留张数 / avgPx / markPx / margin / upl 未实现盈亏 / uplRatio 收益率 / mmr 维持保证金金额 / ctVal / lever / opened",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "0 成功，1 批次失败，2 部分失败，其他为业务错误"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Position"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "instId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "产品 ID，例如 BTC-USDT、BTC-USDT-SWAP 或 BTC-USD_UM-261225",
+              "pattern": "^[A-Za-z0-9]{1,28}-(?:USDT(?:-SWAP)?|USD_UM-[0-9]{6})$"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v5/account/bills": {
+      "get": {
+        "summary": "资金流水",
+        "operationId": "get_account_bills",
+        "tags": [
+          "account"
+        ],
+        "responses": {
+          "200": {
+            "description": "billId / type 为 deposit、trade、funding 或 liquidation / ccy / balChg 现金变动 / bal 现金余额 / fee 带符号费用 / instId / ordId / ts。资金费直接调整逐仓保证金",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "0 成功，1 批次失败，2 部分失败，其他为业务错误"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Bill"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "instId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "产品 ID，例如 BTC-USDT、BTC-USDT-SWAP 或 BTC-USD_UM-261225",
+              "pattern": "^[A-Za-z0-9]{1,28}-(?:USDT(?:-SWAP)?|USD_UM-[0-9]{6})$"
+            }
+          },
+          {
+            "name": "instType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "市场类型",
+              "enum": [
+                "SPOT",
+                "SWAP",
+                "FUTURES"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "默认 100，最多 100。K 线最多 300 条"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "返回 ID 更大的记录，K 线用毫秒时间戳"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "返回 ID 更小的记录，K 线用毫秒时间戳"
+            }
+          },
+          {
+            "name": "begin",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "记录起始时间，含，Unix 毫秒"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "记录截止时间，含，Unix 毫秒"
+            }
+          },
+          {
+            "name": "ccy",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "币种，例如 USDT 或 BTC"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v5/account/trade-fee": {
+      "get": {
+        "summary": "当前费率",
+        "operationId": "get_account_trade_fee",
+        "tags": [
+          "account"
+        ],
+        "responses": {
+          "200": {
+            "description": "level / instType / maker / taker。负数扣费，正数返佣，均为小数",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "0 成功，1 批次失败，2 部分失败，其他为业务错误"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Fee"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "instType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "市场类型",
+              "enum": [
+                "SPOT",
+                "SWAP",
+                "FUTURES"
+              ]
+            }
+          },
+          {
+            "name": "instId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "产品 ID，例如 BTC-USDT、BTC-USDT-SWAP 或 BTC-USD_UM-261225",
+              "pattern": "^[A-Za-z0-9]{1,28}-(?:USDT(?:-SWAP)?|USD_UM-[0-9]{6})$"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v5/account/set-leverage": {
+      "post": {
+        "summary": "设置杠杆",
+        "operationId": "post_account_set_leverage",
+        "tags": [
+          "account"
+        ],
+        "responses": {
+          "200": {
+            "description": "instId / lever / mgnMode。该品种需无持仓、无挂单",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "0 成功，1 批次失败，2 部分失败，其他为业务错误"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Leverage"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "instId": {
+                    "type": "string",
+                    "description": "产品 ID，例如 BTC-USDT、BTC-USDT-SWAP 或 BTC-USD_UM-261225",
+                    "pattern": "^[A-Za-z0-9]{1,28}-(?:USDT(?:-SWAP)?|USD_UM-[0-9]{6})$"
+                  },
+                  "lever": {
+                    "type": "string",
+                    "description": "逐仓杠杆，整数 1 至 50，默认 3"
+                  },
+                  "mgnMode": {
+                    "type": "string",
+                    "description": "保证金模式",
+                    "enum": [
+                      "isolated"
+                    ]
+                  }
+                },
+                "required": [
+                  "instId",
+                  "lever",
+                  "mgnMode"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v5/trade/order": {
+      "get": {
+        "summary": "查询单笔订单",
+        "operationId": "get_trade_order",
+        "tags": [
+          "trade"
+        ],
+        "responses": {
+          "200": {
+            "description": "返回下方订单对象，含最终状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "0 成功，1 批次失败，2 部分失败，其他为业务错误"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Order"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "instId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "产品 ID，例如 BTC-USDT、BTC-USDT-SWAP 或 BTC-USD_UM-261225",
+              "pattern": "^[A-Za-z0-9]{1,28}-(?:USDT(?:-SWAP)?|USD_UM-[0-9]{6})$"
+            }
+          },
+          {
+            "name": "ordId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "系统订单 ID。单笔查询、修改和撤单时与 clOrdId 至少提供一个，优先此项"
+            }
+          },
+          {
+            "name": "clOrdId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "客户端 ID，1–32 位英文字母数字，账户内历史唯一"
+            }
+          }
+        ]
+      },
+      "post": {
+        "summary": "提交委托",
+        "operationId": "post_trade_order",
+        "tags": [
+          "trade"
+        ],
+        "responses": {
+          "200": {
+            "description": "ordId / clOrdId / sCode / sMsg / state。受理后请查询订单状态或订阅 orders",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "0 成功，1 批次失败，2 部分失败，其他为业务错误"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Receipt"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "instId": {
+                    "type": "string",
+                    "description": "产品 ID，例如 BTC-USDT、BTC-USDT-SWAP 或 BTC-USD_UM-261225",
+                    "pattern": "^[A-Za-z0-9]{1,28}-(?:USDT(?:-SWAP)?|USD_UM-[0-9]{6})$"
+                  },
+                  "tdMode": {
+                    "type": "string",
+                    "description": "现货 cash，合约 isolated",
+                    "enum": [
+                      "cash",
+                      "isolated"
+                    ]
+                  },
+                  "side": {
+                    "type": "string",
+                    "description": "买入或卖出",
+                    "enum": [
+                      "buy",
+                      "sell"
+                    ]
+                  },
+                  "ordType": {
+                    "type": "string",
+                    "description": "市价、限价、只挂单、立即成交剩余撤销、全部成交否则撤销",
+                    "enum": [
+                      "market",
+                      "limit",
+                      "post_only",
+                      "ioc",
+                      "fok"
+                    ]
+                  },
+                  "sz": {
+                    "type": "string",
+                    "description": "委托量为十进制字符串。现货限价用币，市价见 tgtCcy，合约用张。深度查询中表示档数，默认 20，最多 50"
+                  },
+                  "px": {
+                    "type": "string",
+                    "description": "正十进制价格，除 market 外必填"
+                  },
+                  "tgtCcy": {
+                    "type": "string",
+                    "description": "现货市价单 sz 单位，买默认 quote_ccy，卖默认 base_ccy。其他订单省略",
+                    "enum": [
+                      "base_ccy",
+                      "quote_ccy"
+                    ]
+                  },
+                  "clOrdId": {
+                    "type": "string",
+                    "description": "客户端 ID，1–32 位英文字母数字，账户内历史唯一"
+                  },
+                  "posSide": {
+                    "type": "string",
+                    "description": "仅支持单向持仓",
+                    "enum": [
+                      "net"
+                    ]
+                  },
+                  "reduceOnly": {
+                    "type": "boolean",
+                    "description": "仅减仓，合约平仓用 true，默认 false"
+                  }
+                },
+                "required": [
+                  "instId",
+                  "tdMode",
+                  "side",
+                  "ordType",
+                  "sz"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v5/trade/orders-pending": {
+      "get": {
+        "summary": "未完成委托",
+        "operationId": "get_trade_orders_pending",
+        "tags": [
+          "trade"
+        ],
+        "responses": {
+          "200": {
+            "description": "订单对象，含 live 与 partially_filled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "0 成功，1 批次失败，2 部分失败，其他为业务错误"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Order"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "instId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "产品 ID，例如 BTC-USDT、BTC-USDT-SWAP 或 BTC-USD_UM-261225",
+              "pattern": "^[A-Za-z0-9]{1,28}-(?:USDT(?:-SWAP)?|USD_UM-[0-9]{6})$"
+            }
+          },
+          {
+            "name": "instType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "市场类型",
+              "enum": [
+                "SPOT",
+                "SWAP",
+                "FUTURES"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "默认 100，最多 100。K 线最多 300 条"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "返回 ID 更大的记录，K 线用毫秒时间戳"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "返回 ID 更小的记录，K 线用毫秒时间戳"
+            }
+          },
+          {
+            "name": "begin",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "记录起始时间，含，Unix 毫秒"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "记录截止时间，含，Unix 毫秒"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v5/trade/orders-history": {
+      "get": {
+        "summary": "已结束委托",
+        "operationId": "get_trade_orders_history",
+        "tags": [
+          "trade"
+        ],
+        "responses": {
+          "200": {
+            "description": "订单对象，含 filled 与 canceled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "0 成功，1 批次失败，2 部分失败，其他为业务错误"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Order"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "instId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "产品 ID，例如 BTC-USDT、BTC-USDT-SWAP 或 BTC-USD_UM-261225",
+              "pattern": "^[A-Za-z0-9]{1,28}-(?:USDT(?:-SWAP)?|USD_UM-[0-9]{6})$"
+            }
+          },
+          {
+            "name": "instType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "市场类型",
+              "enum": [
+                "SPOT",
+                "SWAP",
+                "FUTURES"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "默认 100，最多 100。K 线最多 300 条"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "返回 ID 更大的记录，K 线用毫秒时间戳"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "返回 ID 更小的记录，K 线用毫秒时间戳"
+            }
+          },
+          {
+            "name": "begin",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "记录起始时间，含，Unix 毫秒"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "记录截止时间，含，Unix 毫秒"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v5/trade/fills": {
+      "get": {
+        "summary": "账户成交明细",
+        "operationId": "get_trade_fills",
+        "tags": [
+          "trade"
+        ],
+        "responses": {
+          "200": {
+            "description": "tradeId / ordId / clOrdId / instId / side / fillPx / fillSz / execType M 挂单或 T 吃单 / fee / feeCcy / fillPnl 已实现毛盈亏 / ts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "0 成功，1 批次失败，2 部分失败，其他为业务错误"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Fill"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "instId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "产品 ID，例如 BTC-USDT、BTC-USDT-SWAP 或 BTC-USD_UM-261225",
+              "pattern": "^[A-Za-z0-9]{1,28}-(?:USDT(?:-SWAP)?|USD_UM-[0-9]{6})$"
+            }
+          },
+          {
+            "name": "instType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "市场类型",
+              "enum": [
+                "SPOT",
+                "SWAP",
+                "FUTURES"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "默认 100，最多 100。K 线最多 300 条"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "返回 ID 更大的记录，K 线用毫秒时间戳"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "返回 ID 更小的记录，K 线用毫秒时间戳"
+            }
+          },
+          {
+            "name": "begin",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "记录起始时间，含，Unix 毫秒"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "记录截止时间，含，Unix 毫秒"
+            }
+          },
+          {
+            "name": "ordId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "系统订单 ID。单笔查询、修改和撤单时与 clOrdId 至少提供一个，优先此项"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v5/trade/batch-orders": {
+      "post": {
+        "summary": "批量下单",
+        "operationId": "post_trade_batch_orders",
+        "tags": [
+          "trade"
+        ],
+        "responses": {
+          "200": {
+            "description": "传 1–20 项 JSON 数组。按输入顺序独立执行，逐项返回下单结果，检查每项 sCode",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "0 成功，1 批次失败，2 部分失败，其他为业务错误"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Receipt"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 20,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "instId": {
+                      "type": "string",
+                      "description": "产品 ID，例如 BTC-USDT、BTC-USDT-SWAP 或 BTC-USD_UM-261225",
+                      "pattern": "^[A-Za-z0-9]{1,28}-(?:USDT(?:-SWAP)?|USD_UM-[0-9]{6})$"
+                    },
+                    "tdMode": {
+                      "type": "string",
+                      "description": "现货 cash，合约 isolated",
+                      "enum": [
+                        "cash",
+                        "isolated"
+                      ]
+                    },
+                    "side": {
+                      "type": "string",
+                      "description": "买入或卖出",
+                      "enum": [
+                        "buy",
+                        "sell"
+                      ]
+                    },
+                    "ordType": {
+                      "type": "string",
+                      "description": "市价、限价、只挂单、立即成交剩余撤销、全部成交否则撤销",
+                      "enum": [
+                        "market",
+                        "limit",
+                        "post_only",
+                        "ioc",
+                        "fok"
+                      ]
+                    },
+                    "sz": {
+                      "type": "string",
+                      "description": "委托量为十进制字符串。现货限价用币，市价见 tgtCcy，合约用张。深度查询中表示档数，默认 20，最多 50"
+                    },
+                    "px": {
+                      "type": "string",
+                      "description": "正十进制价格，除 market 外必填"
+                    },
+                    "tgtCcy": {
+                      "type": "string",
+                      "description": "现货市价单 sz 单位，买默认 quote_ccy，卖默认 base_ccy。其他订单省略",
+                      "enum": [
+                        "base_ccy",
+                        "quote_ccy"
+                      ]
+                    },
+                    "clOrdId": {
+                      "type": "string",
+                      "description": "客户端 ID，1–32 位英文字母数字，账户内历史唯一"
+                    },
+                    "posSide": {
+                      "type": "string",
+                      "description": "仅支持单向持仓",
+                      "enum": [
+                        "net"
+                      ]
+                    },
+                    "reduceOnly": {
+                      "type": "boolean",
+                      "description": "仅减仓，合约平仓用 true，默认 false"
+                    }
+                  },
+                  "required": [
+                    "instId",
+                    "tdMode",
+                    "side",
+                    "ordType",
+                    "sz"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v5/trade/cancel-order": {
+      "post": {
+        "summary": "撤单",
+        "operationId": "post_trade_cancel_order",
+        "tags": [
+          "trade"
+        ],
+        "responses": {
+          "200": {
+            "description": "返回委托回执并释放未成交冻结",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "0 成功，1 批次失败，2 部分失败，其他为业务错误"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Receipt"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "instId": {
+                    "type": "string",
+                    "description": "产品 ID，例如 BTC-USDT、BTC-USDT-SWAP 或 BTC-USD_UM-261225",
+                    "pattern": "^[A-Za-z0-9]{1,28}-(?:USDT(?:-SWAP)?|USD_UM-[0-9]{6})$"
+                  },
+                  "ordId": {
+                    "type": "string",
+                    "description": "系统订单 ID。单笔查询、修改和撤单时与 clOrdId 至少提供一个，优先此项"
+                  },
+                  "clOrdId": {
+                    "type": "string",
+                    "description": "客户端 ID，1–32 位英文字母数字，账户内历史唯一"
+                  }
+                },
+                "required": [
+                  "instId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v5/trade/cancel-batch-orders": {
+      "post": {
+        "summary": "批量撤单",
+        "operationId": "post_trade_cancel_batch_orders",
+        "tags": [
+          "trade"
+        ],
+        "responses": {
+          "200": {
+            "description": "传 1–20 项 JSON 数组。逐项返回撤单回执，失败不回滚其他项",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "0 成功，1 批次失败，2 部分失败，其他为业务错误"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Receipt"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 20,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "instId": {
+                      "type": "string",
+                      "description": "产品 ID，例如 BTC-USDT、BTC-USDT-SWAP 或 BTC-USD_UM-261225",
+                      "pattern": "^[A-Za-z0-9]{1,28}-(?:USDT(?:-SWAP)?|USD_UM-[0-9]{6})$"
+                    },
+                    "ordId": {
+                      "type": "string",
+                      "description": "系统订单 ID。单笔查询、修改和撤单时与 clOrdId 至少提供一个，优先此项"
+                    },
+                    "clOrdId": {
+                      "type": "string",
+                      "description": "客户端 ID，1–32 位英文字母数字，账户内历史唯一"
+                    }
+                  },
+                  "required": [
+                    "instId"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v5/trade/amend-order": {
+      "post": {
+        "summary": "改单",
+        "operationId": "post_trade_amend_order",
+        "tags": [
+          "trade"
+        ],
+        "responses": {
+          "200": {
+            "description": "仅未成交挂单。保留 ordId，失败保留原委托，成功返回回执",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "0 成功，1 批次失败，2 部分失败，其他为业务错误"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Receipt"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "instId": {
+                    "type": "string",
+                    "description": "产品 ID，例如 BTC-USDT、BTC-USDT-SWAP 或 BTC-USD_UM-261225",
+                    "pattern": "^[A-Za-z0-9]{1,28}-(?:USDT(?:-SWAP)?|USD_UM-[0-9]{6})$"
+                  },
+                  "ordId": {
+                    "type": "string",
+                    "description": "系统订单 ID。单笔查询、修改和撤单时与 clOrdId 至少提供一个，优先此项"
+                  },
+                  "clOrdId": {
+                    "type": "string",
+                    "description": "客户端 ID，1–32 位英文字母数字，账户内历史唯一"
+                  },
+                  "newPx": {
+                    "type": "string",
+                    "description": "修改后的限价，与 newSz 至少填一个"
+                  },
+                  "newSz": {
+                    "type": "string",
+                    "description": "修改后的委托量"
+                  }
+                },
+                "required": [
+                  "instId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v5/sim/deposit": {
+      "post": {
+        "summary": "无限卡充值",
+        "operationId": "post_sim_deposit",
+        "tags": [
+          "sim"
+        ],
+        "responses": {
+          "200": {
+            "description": "本地扩展。按 1:1 即时转入 USDT，零手续费，返回资金流水",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "0 成功，1 批次失败，2 部分失败，其他为业务错误"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Bill"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amt": {
+                    "type": "string",
+                    "description": "模拟卡转入 USDT，正数，最多 8 位小数，单次最多 16 位整数"
+                  }
+                },
+                "required": [
+                  "amt"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v5/sim/fee-level": {
+      "post": {
+        "summary": "切换费率档位",
+        "operationId": "post_sim_fee_level",
+        "tags": [
+          "sim"
+        ],
+        "responses": {
+          "200": {
+            "description": "本地扩展。返回 level，下一次成交生效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "0 成功，1 批次失败，2 部分失败，其他为业务错误"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Level"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "level": {
+                    "type": "string",
+                    "description": "0 为普通用户，1 至 9 为 VIP 等级",
+                    "enum": [
+                      "0",
+                      "1",
+                      "2",
+                      "3",
+                      "4",
+                      "5",
+                      "6",
+                      "7",
+                      "8",
+                      "9"
+                    ]
+                  }
+                },
+                "required": [
+                  "level"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v5/account/summary": {
+      "get": {
+        "summary": "账户统计",
+        "operationId": "get_account_summary",
+        "tags": [
+          "account"
+        ],
+        "responses": {
+          "200": {
+            "description": "累计 deposits 充值、volume 成交额、fills 成交笔数、fees 净手续费、funding 资金费净收入、realized 合约已实现毛盈亏、upl 未实现盈亏、margin 保证金。curve 为 [毫秒时间戳, 总权益, 扣除充值后的盈亏] 数组，按 days 回看",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "0 成功，1 批次失败，2 部分失败，其他为业务错误"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Summary"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "权益曲线覆盖天数，默认 7 天",
+              "enum": [
+                "1",
+                "7",
+                "30",
+                "90"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/v5/sim/status": {
+      "get": {
+        "summary": "模拟器状态",
+        "operationId": "get_sim_status",
+        "tags": [
+          "sim"
+        ],
+        "responses": {
+          "200": {
+            "description": "默认 BTC-USDT，可按交易对查询。serviceOnline 仅表示本地服务，marketReady 表示该产品盘口及必要标记价就绪。mode 固定 local-paper，liveTradingAvailable 恒为 false。reason、clock、network 供重连诊断。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "0 成功，1 批次失败，2 部分失败，其他为业务错误"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Status"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "instId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "产品 ID，例如 BTC-USDT、BTC-USDT-SWAP 或 BTC-USD_UM-261225",
+              "pattern": "^[A-Za-z0-9]{1,28}-(?:USDT(?:-SWAP)?|USD_UM-[0-9]{6})$"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Clock": {
+        "type": "object",
+        "properties": {
+          "ts": {
+            "type": "string"
+          },
+          "synced": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Spec": {
+        "type": "object",
+        "properties": {
+          "instId": {
+            "type": "string"
+          },
+          "instType": {
+            "type": "string"
+          },
+          "baseCcy": {
+            "type": "string"
+          },
+          "quoteCcy": {
+            "type": "string"
+          },
+          "settleCcy": {
+            "type": "string"
+          },
+          "ctVal": {
+            "type": "string"
+          },
+          "ctValCcy": {
+            "type": "string"
+          },
+          "tickSz": {
+            "type": "string"
+          },
+          "lotSz": {
+            "type": "string"
+          },
+          "minSz": {
+            "type": "string"
+          },
+          "maxLmtSz": {
+            "type": "string"
+          },
+          "maxMktSz": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          }
+        }
+      },
+      "Ticker": {
+        "type": "object",
+        "properties": {
+          "instId": {
+            "type": "string"
+          },
+          "instType": {
+            "type": "string"
+          },
+          "last": {
+            "type": "string"
+          },
+          "lastSz": {
+            "type": "string"
+          },
+          "askPx": {
+            "type": "string"
+          },
+          "askSz": {
+            "type": "string"
+          },
+          "bidPx": {
+            "type": "string"
+          },
+          "bidSz": {
+            "type": "string"
+          },
+          "open24h": {
+            "type": "string"
+          },
+          "high24h": {
+            "type": "string"
+          },
+          "low24h": {
+            "type": "string"
+          },
+          "volCcy24h": {
+            "type": "string"
+          },
+          "vol24h": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          }
+        }
+      },
+      "Trade": {
+        "type": "object",
+        "properties": {
+          "instId": {
+            "type": "string"
+          },
+          "tradeId": {
+            "type": "string"
+          },
+          "px": {
+            "type": "string"
+          },
+          "sz": {
+            "type": "string"
+          },
+          "side": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          }
+        }
+      },
+      "Mark": {
+        "type": "object",
+        "properties": {
+          "instId": {
+            "type": "string"
+          },
+          "instType": {
+            "type": "string"
+          },
+          "markPx": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          }
+        }
+      },
+      "Funding": {
+        "type": "object",
+        "properties": {
+          "instId": {
+            "type": "string"
+          },
+          "instType": {
+            "type": "string"
+          },
+          "fundingRate": {
+            "type": "string"
+          },
+          "fundingTime": {
+            "type": "string"
+          },
+          "nextFundingTime": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          }
+        }
+      },
+      "Currency": {
+        "type": "object",
+        "properties": {
+          "ccy": {
+            "type": "string"
+          },
+          "cashBal": {
+            "type": "string"
+          },
+          "availBal": {
+            "type": "string"
+          },
+          "frozenBal": {
+            "type": "string"
+          },
+          "eq": {
+            "type": "string"
+          },
+          "eqUsd": {
+            "type": "string"
+          }
+        }
+      },
+      "Position": {
+        "type": "object",
+        "properties": {
+          "instType": {
+            "type": "string"
+          },
+          "liqPx": {
+            "type": "string"
+          },
+          "expTime": {
+            "type": "string"
+          },
+          "instId": {
+            "type": "string"
+          },
+          "pos": {
+            "type": "string"
+          },
+          "availPos": {
+            "type": "string"
+          },
+          "reservedPos": {
+            "type": "string"
+          },
+          "avgPx": {
+            "type": "string"
+          },
+          "margin": {
+            "type": "string"
+          },
+          "ctVal": {
+            "type": "string"
+          },
+          "lever": {
+            "type": "string"
+          },
+          "posSide": {
+            "type": "string"
+          },
+          "mgnMode": {
+            "type": "string"
+          },
+          "opened": {
+            "type": "string"
+          },
+          "lastFunding": {
+            "type": "string"
+          },
+          "markPx": {
+            "type": "string"
+          },
+          "upl": {
+            "type": "string"
+          },
+          "mmr": {
+            "type": "string"
+          },
+          "uplRatio": {
+            "type": "string"
+          }
+        }
+      },
+      "Bill": {
+        "type": "object",
+        "properties": {
+          "pnl": {
+            "type": "string"
+          },
+          "billId": {
+            "type": "string"
+          },
+          "ccy": {
+            "type": "string"
+          },
+          "balChg": {
+            "type": "string"
+          },
+          "bal": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          },
+          "instId": {
+            "type": "string"
+          },
+          "ordId": {
+            "type": "string"
+          },
+          "fee": {
+            "type": "string"
+          }
+        }
+      },
+      "Fee": {
+        "type": "object",
+        "properties": {
+          "instType": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string"
+          },
+          "maker": {
+            "type": "string"
+          },
+          "taker": {
+            "type": "string"
+          }
+        }
+      },
+      "Leverage": {
+        "type": "object",
+        "properties": {
+          "instId": {
+            "type": "string"
+          },
+          "lever": {
+            "type": "string"
+          },
+          "mgnMode": {
+            "type": "string"
+          }
+        }
+      },
+      "Order": {
+        "type": "object",
+        "properties": {
+          "ordId": {
+            "type": "string"
+          },
+          "instId": {
+            "type": "string"
+          },
+          "instType": {
+            "type": "string"
+          },
+          "side": {
+            "type": "string"
+          },
+          "ordType": {
+            "type": "string"
+          },
+          "tdMode": {
+            "type": "string"
+          },
+          "clOrdId": {
+            "type": "string"
+          },
+          "sz": {
+            "type": "string"
+          },
+          "px": {
+            "type": "string"
+          },
+          "tgtCcy": {
+            "type": "string"
+          },
+          "lever": {
+            "type": "string"
+          },
+          "accFillSz": {
+            "type": "string"
+          },
+          "avgPx": {
+            "type": "string"
+          },
+          "notional": {
+            "type": "string"
+          },
+          "fee": {
+            "type": "string"
+          },
+          "feeCcy": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "live",
+              "partially_filled",
+              "filled",
+              "canceled"
+            ]
+          },
+          "cTime": {
+            "type": "string"
+          },
+          "uTime": {
+            "type": "string"
+          },
+          "frozenCcy": {
+            "type": "string"
+          },
+          "frozen": {
+            "type": "string"
+          },
+          "cancelReason": {
+            "type": "string"
+          },
+          "reduceOnly": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Fill": {
+        "type": "object",
+        "properties": {
+          "ctVal": {
+            "type": "string"
+          },
+          "tradeId": {
+            "type": "string"
+          },
+          "instId": {
+            "type": "string"
+          },
+          "ordId": {
+            "type": "string"
+          },
+          "clOrdId": {
+            "type": "string"
+          },
+          "side": {
+            "type": "string"
+          },
+          "fillPx": {
+            "type": "string"
+          },
+          "fillSz": {
+            "type": "string"
+          },
+          "fee": {
+            "type": "string"
+          },
+          "feeCcy": {
+            "type": "string"
+          },
+          "fillPnl": {
+            "type": "string"
+          },
+          "execType": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          }
+        }
+      },
+      "Receipt": {
+        "type": "object",
+        "properties": {
+          "ordId": {
+            "type": "string"
+          },
+          "clOrdId": {
+            "type": "string"
+          },
+          "sCode": {
+            "type": "string"
+          },
+          "sMsg": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          }
+        }
+      },
+      "Level": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "string"
+          }
+        }
+      },
+      "Status": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          },
+          "lastMarketTime": {
+            "type": "string"
+          },
+          "cacheBytes": {
+            "type": "string"
+          },
+          "instId": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "symbols": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lever": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "serviceOnline": {
+            "type": "boolean"
+          },
+          "liveTradingAvailable": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "marketReady": {
+            "type": "boolean"
+          },
+          "bookAgeMs": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "markAgeMs": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "syncError": {
+            "type": "string",
+            "nullable": true
+          },
+          "clock": {
+            "type": "object",
+            "properties": {
+              "synced": {
+                "type": "boolean"
+              },
+              "offsetMs": {
+                "type": "integer",
+                "format": "int64",
+                "nullable": true
+              },
+              "syncAgeMs": {
+                "type": "integer",
+                "format": "int64",
+                "nullable": true
+              },
+              "rttMs": {
+                "type": "integer",
+                "format": "int64",
+                "nullable": true
+              }
+            }
+          },
+          "network": {
+            "type": "object",
+            "properties": {
+              "route": {
+                "type": "string"
+              },
+              "via": {
+                "type": "string"
+              },
+              "issues": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "reason": {
+                      "type": "string"
+                    },
+                    "attempts": {
+                      "type": "integer"
+                    },
+                    "retryMs": {
+                      "type": "integer",
+                      "format": "int64",
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Summary": {
+        "type": "object",
+        "properties": {
+          "deposits": {
+            "type": "string"
+          },
+          "fees": {
+            "type": "string"
+          },
+          "volume": {
+            "type": "string"
+          },
+          "funding": {
+            "type": "string"
+          },
+          "realized": {
+            "type": "string"
+          },
+          "upl": {
+            "type": "string"
+          },
+          "margin": {
+            "type": "string"
+          },
+          "fills": {
+            "type": "integer"
+          },
+          "curve": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {},
+              "minItems": 3,
+              "maxItems": 3
+            }
+          }
+        }
+      },
+      "Balance": {
+        "type": "object",
+        "properties": {
+          "totalEq": {
+            "type": "string"
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Currency"
+            }
+          },
+          "uTime": {
+            "type": "string"
+          }
+        }
+      },
+      "Book": {
+        "type": "object",
+        "properties": {
+          "ts": {
+            "type": "string"
+          },
+          "asks": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "bids": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "Candle": {
+        "type": "array",
+        "minItems": 9,
+        "maxItems": 9,
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
